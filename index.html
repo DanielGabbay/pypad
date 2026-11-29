@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>PyPad</title>
+    <meta name="description" content="Python IDE with a full debugger that runs entirely on your iPad." />
+    <meta name="theme-color" content="#12151b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PyPad" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <style>
+      html { background: #12151b; }
+      @media (prefers-color-scheme: light) { html { background: #f3f4f7; } }
+      #splash { position: fixed; inset: 0; display: grid; place-items: center; font: 500 15px -apple-system, system-ui, sans-serif; color: #8b93a7; }
+    </style>
+  </head>
+  <body>
+    <div id="splash">Starting PyPad…</div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
