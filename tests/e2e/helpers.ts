@@ -39,3 +39,27 @@ export async function pausedAt(page: Page, line: number) {
   await status(page, "paused");
   await expect(page.getByTestId("status")).toContainText(`:${line}`);
 }
+
+/** Centre of a word inside an editor line (plain identifiers are bare text nodes). */
+export async function wordPoint(page: Page, lineText: string, word: string) {
+  const point = await page.evaluate(
+    ([lineText, word]) => {
+      const line = [...document.querySelectorAll(".cm-line")].find((l) => l.textContent?.includes(lineText));
+      if (!line) return null;
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const i = node.textContent?.indexOf(word) ?? -1;
+        if (i < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + word.length);
+        const box = range.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      }
+      return null;
+    },
+    [lineText, word],
+  );
+  if (!point) throw new Error(`"${word}" not found on line "${lineText}"`);
+  return point;
+}

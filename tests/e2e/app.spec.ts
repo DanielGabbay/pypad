@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { boot, consoleText, gutterLine, pausedAt, setCode, status, toolsReady, typeInput, variable } from "./helpers";
+import { boot, consoleText, gutterLine, pausedAt, setCode, status, toolsReady, typeInput, variable, wordPoint } from "./helpers";
 
 test("boots cross-origin isolated and runs the sample with input()", async ({ page }) => {
   const errors = await boot(page);
@@ -314,4 +314,59 @@ test("go to definition, run to line, and stepping into library code", async ({ p
   await expect(page.locator(".tab.on")).toContainText("main.py");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(consoleText(page)).toContainText("Finished in");
+});
+
+test("value tooltips while paused, restart, and heavy output", async ({ page }) => {
+  await boot(page);
+  await setCode(page, ["config = {'retries': 3, 'name': 'pypad'}", "count = len(config)", "print('count', count)"].join("\n"));
+  await gutterLine(page, 3).click();
+  await page.getByTestId("debug").click();
+  await pausedAt(page, 3);
+
+  // Mouse / trackpad / Pencil hover shows the value.
+  const hoverAt = await wordPoint(page, "count = len(config)", "config");
+  await page.mouse.move(hoverAt.x - 3, hoverAt.y);
+  await page.mouse.move(hoverAt.x, hoverAt.y);
+  await expect(page.locator(".cm-value-tip")).toContainText("'retries': 3");
+  await expect(page.locator(".cm-value-tip")).toContainText("dict");
+  await page.mouse.move(600, 600);
+
+  // Touch has no hover: tapping the name shows the same tooltip.
+  await expect(page.locator(".cm-value-tip")).toHaveCount(0);
+  const tapAt = await wordPoint(page, "config = {", "config");
+  await page.touchscreen.tap(tapAt.x, tapAt.y);
+  await expect(page.locator(".cm-value-tip")).toContainText("'name': 'pypad'");
+
+  await page.getByRole("button", { name: "Restart" }).click();
+  await pausedAt(page, 3);
+  await expect(consoleText(page)).toContainText("Debugging main.py");
+  await page.getByRole("button", { name: "Stop" }).click();
+  await status(page, "idle");
+
+  // 60k lines of output must not freeze the UI, and the scrollback stays bounded.
+  await setCode(page, "for i in range(60000):\n    print('line', i)\nprint('END')");
+  await page.getByTestId("run").click();
+  await expect(consoleText(page)).toContainText("END", { timeout: 30_000 });
+  await expect(consoleText(page)).toContainText("line 59999");
+  expect(await page.locator(".console-out .cl").count()).toBeLessThanOrEqual(6000);
+  await status(page, "idle");
+});
+
+test("importing files and a zip archive", async ({ page }) => {
+  await boot(page);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import files" }).click();
+  await (await chooser).setFiles([
+    { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello from a file") },
+    { name: "tool.py", mimeType: "text/x-python", buffer: Buffer.from("VALUE = 41\n") },
+  ]);
+  await expect(page.locator('.tree-row[data-path="notes.txt"]')).toBeVisible();
+  await expect(page.locator('.tree-row[data-path="tool.py"]')).toBeVisible();
+  await setCode(page, "import tool\nprint(tool.VALUE + 1, open('notes.txt').read())");
+  await page.getByTestId("run").click();
+  await expect(consoleText(page)).toContainText("42 hello from a file");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export project" }).click();
+  expect((await download).suggestedFilename()).toBe("pypad-project.zip");
 });
