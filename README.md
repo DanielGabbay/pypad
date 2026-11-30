@@ -1,8 +1,28 @@
-# PyPad
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="PyPad" width="420">
+  </picture>
+</p>
 
-A Python IDE with a real debugger that runs entirely on an iPad. PyPad is an installable web app:
-CPython (via [Pyodide](https://pyodide.org), compiled to WebAssembly) runs inside the browser, so
-there is no server, no account, and it keeps working offline.
+<p align="center">
+  <strong>Write, run and debug Python on your iPad.</strong><br>
+  Real CPython in the browser, a full breakpoint debugger, and no server. Works offline.
+</p>
+
+<p align="center">
+  <a href="https://danielgabbay.github.io/pypad/"><strong>Open PyPad →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/DanielGabbay/pypad/actions/workflows/deploy.yml"><img src="https://github.com/DanielGabbay/pypad/actions/workflows/deploy.yml/badge.svg" alt="Test and deploy" align="center"></a>
+</p>
+
+<p align="center">
+  <img src="docs/debugging-dark.png" alt="Paused at a breakpoint with variables, call stack and inline values" width="720">
+</p>
+
+PyPad is an installable web app for iPad. CPython (via [Pyodide](https://pyodide.org), compiled to
+WebAssembly) runs inside the browser, so there is no server and no account, and once installed it
+keeps working without a connection. Open the link in Safari, tap **Share**, then **Add to Home Screen**.
 
 ## Features
 
@@ -37,6 +57,10 @@ there is no server, no account, and it keeps working offline.
 | Go to definition | `F12` or `Cmd+click` |
 | Format | `Shift+Alt+F` |
 | Toggle sidebar / panel | `Cmd+B` / `Cmd+J` |
+
+<p align="center">
+  <img src="docs/exception-light-portrait.png" alt="Post-mortem view of an uncaught ZeroDivisionError, portrait and light theme" width="360">
+</p>
 
 ## How it works
 
